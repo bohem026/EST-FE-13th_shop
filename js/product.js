@@ -19,13 +19,15 @@ export async function fetchProduct() {
     const data = await res.json();
     console.log(data);
     //조회된 상품정보에서 상품의 id가 productID와 일치하는 요소를 변수 product 할당
-    product = data.products.find(p => p.id === Number(productID));
+    product = data.products.find((p) => p.id === Number(productID));
     if (!product) {
       alert("존재하지 않는 상품입니다.");
       location.href = "./index.html";
     }
     createContent(product);
     createRecommendLists(data.products, product.category, Number(productID));
+
+    initTabs(product);
   } catch (e) {
     console.log(e);
   } finally {
@@ -60,9 +62,9 @@ const detail_tab_menus = "";
 const detail_tab_contents = "";
 
 function createRecommendLists(all, category, id) {
-  const recommendList = all.filter(p => p.category === category && p.id !== id).slice(0, 4);
+  const recommendList = all.filter((p) => p.category === category && p.id !== id).slice(0, 4);
   const productHTML = recommendList.map(
-    p => `
+    (p) => `
       <article class="product-card">
         <img
           src="${p.thumbnail}"
@@ -73,7 +75,7 @@ function createRecommendLists(all, category, id) {
           <p>${p.category}</p>
           <div class="product-bottom">
             <strong>${p.price}</strong>
-            <button
+            <button 
               type="button"
               class="cart-add"
               aria-label="${p.title} 장바구니 담기"
@@ -93,7 +95,7 @@ fetchProduct();
 const quantity_control = document.querySelector(".quantity-control");
 const quantity = document.querySelector("#quantity");
 
-quantity_control.addEventListener("click", e => {
+quantity_control.addEventListener("click", (e) => {
   const btn = e.target.closest("button");
   if (!btn) return;
   let currentQty = Number(quantity.value);
@@ -112,3 +114,41 @@ const addcart = document.querySelector("#addcart");
 addcart.addEventListener("click", () => {
   addToCart(product, Number(quantity.value));
 });
+
+// ==============================================
+const detail_tabs = document.querySelector(".detail-tabs");
+const detail_contents = document.querySelectorAll(".tab-content section");
+const TAB_COUNT = 3;
+
+detail_tabs.addEventListener("click", (e) => {
+  const tab = e.target.closest("a");
+  if (!tab) return;
+
+  // 1. 탭 초기화
+  resetTabs();
+  // 2. 탭 활성화
+  tab.classList.add("active");
+  // 3. 컨텐트 활성화
+  let idValue = tab.getAttribute("href").replace("#", "");
+  [...detail_contents].find((s) => s.getAttribute("id") === idValue)?.classList.add("active");
+  // 4. 내용 삽입
+});
+
+const details_info = document.querySelector("#product-info");
+const details_reviews = document.querySelector("#reviews");
+const details_shipping = document.querySelector("#shipping");
+function initTabs(product) {
+  details_info.textContent = product.description;
+  details_reviews.textContent = product.reviews[0].comment;
+  details_shipping.textContent = product.shippingInformation;
+}
+
+function resetTabs() {
+  detail_tabs.querySelectorAll("a").forEach((tab) => {
+    tab.classList.remove("active");
+  });
+
+  detail_contents.forEach((content) => {
+    content.classList.remove("active");
+  });
+}
